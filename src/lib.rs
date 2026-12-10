@@ -3,11 +3,13 @@ use std::sync::Arc;
 use crate::{error::AppError, executor::block_on, state::State};
 
 pub mod config;
+pub mod constant;
 pub mod error;
 pub mod executor;
 pub mod pipeline;
 pub mod shader;
 pub mod state;
+pub mod vertex;
 
 pub struct App {
     state: Option<State>,
