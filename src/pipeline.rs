@@ -1,3 +1,5 @@
+use crate::vertex::Vertex;
+
 pub fn create_basic_pipeline(
     device: &wgpu::Device,
     shader: &wgpu::ShaderModule,
@@ -16,7 +18,7 @@ pub fn create_basic_pipeline(
             module: shader,
             entry_point: Some("vs_main"),
             compilation_options: wgpu::PipelineCompilationOptions::default(),
-            buffers: &[],
+            buffers: &[Some(Vertex::desc())],
         },
         fragment: Some(wgpu::FragmentState {
             module: shader,

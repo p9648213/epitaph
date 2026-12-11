@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::{config, error::AppError, pipeline, shader};
+use crate::{buffer, config, error::AppError, pipeline, shader};
 
 pub struct State {
     window: Arc<winit::window::Window>,
@@ -9,6 +9,8 @@ pub struct State {
     device: wgpu::Device,
     queue: wgpu::Queue,
     basic_pipeline: wgpu::RenderPipeline,
+    grass_buffer: wgpu::Buffer,
+    grass_index_buffer: wgpu::Buffer,
     is_surface_configured: bool,
 }
 
@@ -21,6 +23,10 @@ impl State {
         let basic_pipeline =
             pipeline::create_basic_pipeline(&device, &basic_shader, &surface_config);
 
+        let grass_buffer = buffer::create_grass_buffer(&device);
+
+        let grass_index_buffer = buffer::create_grass_index_buffer(&device);
+
         Ok(Self {
             window,
             surface,
@@ -28,6 +34,8 @@ impl State {
             device,
             queue,
             basic_pipeline,
+            grass_buffer,
+            grass_index_buffer,
             is_surface_configured: false,
         })
     }
@@ -47,9 +55,8 @@ impl State {
         code: winit::keyboard::KeyCode,
         is_pressed: bool,
     ) {
-        match (code, is_pressed) {
-            (winit::keyboard::KeyCode::Escape, true) => event_loop.exit(),
-            _ => {}
+        if let (winit::keyboard::KeyCode::Escape, true) = (code, is_pressed) {
+            event_loop.exit();
         }
     }
 
@@ -110,6 +117,8 @@ impl State {
         });
 
         render_pass.set_pipeline(&self.basic_pipeline);
+        render_pass.set_vertex_buffer(0, self.grass_buffer.slice(..));
+        render_pass.set_index_buffer(self.grass_index_buffer.slice(..), wgpu::IndexFormat::Uint16);
         render_pass.draw(0..3, 0..1);
 
         drop(render_pass);
